@@ -117,4 +117,4 @@ Planned, pending the data spike: EMA and national product information (SmPC and 
 
 ## Licence
 
-To be decided before the first release.
+GNU GPLv3. Source documents and datasets keep their own licences.
