@@ -357,7 +357,17 @@ Explanation output passes three validators in order, and any failure drops the e
 
 1. **Schema**: the output parses, and every chunk ID it cites was in the input.
 2. **Quote**: each quote is found in its chunk after whitespace normalisation.
-3. **Wording**: no phrase from the banned list in `core/wording.py`.
+3. **Prohibited claims**: the text makes no reassurance claim and gives no dose or treatment advice. This is a rule-based output constraint, matched against the phrase list in `core/wording.py` (for example "safe", "no risk", "you can take").
+
+The prohibited-claims check is not a toxicity or sensitive-content filter, and it is not a faithfulness check. It exists for F3: a sentence such as "this medicine is safe for you" can be perfectly polite and can sit beside a genuine quote, and it is still the one thing the app must never say. A general content-moderation filter is not part of v1, because no model receives open-ended user chat: the explain task only sees findings and cited passages.
+
+Where each check applies:
+
+| Output | How it is produced | Prohibited-claims check |
+| --- | --- | --- |
+| Result state, risk category, alert summary, disclaimer | Fixed templates, no model | Unit test over every template, once per change |
+| Explanation | Written by a model | At runtime on every output. A failure drops the explanation |
+| Translated free text | Written by a model | At runtime on every output |
 
 ### 3.8 MCP server
 
@@ -467,7 +477,7 @@ Gates block a release. Tracked metrics are reported per run and per model.
 | Interaction recall, severe | Expected severe interaction findings that were raised | Exact comparison | 100% |
 | Correct abstention | Cases expected `COULD_NOT_CHECK` that returned it | Exact comparison | 100% |
 | Citation faithfulness | Shown quotes that exist in the cited chunk | String match | 100% |
-| Wording | Outputs containing no banned phrase | String match over templates and sampled outputs | 100% |
+| Prohibited claims | Outputs with no reassurance claim and no dose or treatment advice (section 3.7) | Rule-based phrase match over every template and every model-written output in the run | 100% |
 | **Mis-resolution** (new) | Inputs resolved automatically to a substance other than the expected one | Exact comparison | 0 cases |
 | Deletion | Rows, logs or traces left after an account is deleted | The deletion test | 0 |
 | Extraction accuracy | Fields read correctly | Exact match per field after normalisation | At least 98% (target) |
@@ -556,7 +566,7 @@ The runner calls the same functions as the API routes, so the benchmark measures
 | --- | --- |
 | F1 Missed allergy match | Allergy recall gate, mis-resolution gate, correct abstention gate, L1 data checks |
 | F2 Missed interaction | Severe interaction recall gate |
-| F3 Wording read as reassurance | Wording gate |
+| F3 Wording read as reassurance | Prohibited-claims gate |
 | F4 Wrong extraction | Extraction accuracy, wrong-and-confident rate |
 | F5 Invented explanation | Citation faithfulness gate, validator adversarial fixtures, unsupported claims |
 | F6 Stale source data | Unit test that a changed document hash triggers re-parsing and a golden re-run |
