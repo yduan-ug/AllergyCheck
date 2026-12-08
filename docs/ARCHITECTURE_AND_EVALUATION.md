@@ -471,24 +471,48 @@ The set grows to 150 to 200 cases in the same proportions, and every rule added 
 
 Gates block a release. Tracked metrics are reported per run and per model.
 
+The metrics fall into two groups. **Performance metrics** measure how correct the system's outputs are against labelled expected results. "Performance" here means predictive quality, as in machine learning, not speed. **Other metrics** measure whether output and data constraints hold, and what the system costs to run.
+
+#### Performance metrics
+
+**Check correctness** (deterministic path, golden set, no model)
+
 | Metric | Definition | Scorer | Gate |
 | --- | --- | --- | --- |
 | Allergy recall | Expected allergy findings that were raised | Exact comparison | 100% |
 | Interaction recall, severe | Expected severe interaction findings that were raised | Exact comparison | 100% |
 | Correct abstention | Cases expected `COULD_NOT_CHECK` that returned it | Exact comparison | 100% |
-| Citation faithfulness | Shown quotes that exist in the cited chunk | String match | 100% |
-| Prohibited claims | Outputs with no reassurance claim and no dose or treatment advice (section 3.7) | Rule-based phrase match over every template and every model-written output in the run | 100% |
 | **Mis-resolution** (new) | Inputs resolved automatically to a substance other than the expected one | Exact comparison | 0 cases |
-| Deletion | Rows, logs or traces left after an account is deleted | The deletion test | 0 |
+| False alerts | Findings raised on cases with none expected. This is the precision side of recall | Exact comparison | Tracked |
+
+**Model task quality** (per model, in the benchmark)
+
+| Metric | Definition | Scorer | Gate |
+| --- | --- | --- | --- |
 | Extraction accuracy | Fields read correctly | Exact match per field after normalisation | At least 98% (target) |
 | **Wrong and confident** (new) | Extracted fields that are wrong and were not flagged low-confidence | Exact comparison plus the confidence flag | Tracked, aim for 0 |
 | Intake accuracy | Proposed record fields matching the labelled record. Reported separately for the anaphylaxis flag | Exact match per field | Tracked |
-| Explanation drop rate | Explanations discarded by a validator | Count | Tracked |
+| Citation faithfulness | Shown quotes that exist in the cited chunk | String match | 100% |
 | **Unsupported claims** (new) | Explanation sentences outside the quote that the cited passage does not support | Model-graded, see 4.6 | Tracked, not gated |
 | Retrieval recall at 5 | Labelled questions whose correct chunk is in the top five | Exact comparison | Tracked |
-| False alerts | Findings raised on cases with none expected | Exact comparison | Tracked |
-| Could-not-check share | Products ending in `COULD_NOT_CHECK` | Count | Tracked. This is the coverage number |
-| Cost and latency | Per check, median and 95th percentile | Measured | Tracked |
+
+#### Other metrics
+
+**Output and data constraints** (pass or fail, no labelled expected result needed)
+
+| Metric | Definition | Scorer | Gate |
+| --- | --- | --- | --- |
+| Prohibited claims | Outputs with no reassurance claim and no dose or treatment advice (section 3.7) | Rule-based phrase match over every template and every model-written output in the run | 100% |
+| Deletion | Rows, logs or traces left after an account is deleted | The deletion test | 0 |
+
+**Coverage and operations**
+
+| Metric | Definition | Scorer | Gate |
+| --- | --- | --- | --- |
+| Could-not-check share | Products ending in `COULD_NOT_CHECK`. This is the data coverage number | Count | Tracked |
+| Explanation drop rate | Explanations discarded by a validator | Count | Tracked |
+| Cost | Model spend per 100 checks, per model | Measured | Tracked |
+| Latency | Time per check, median and 95th percentile, per model | Measured | Tracked |
 
 Notes on the three new metrics:
 
