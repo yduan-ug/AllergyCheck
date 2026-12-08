@@ -4,7 +4,7 @@ Guidance for Claude Code working in this repository.
 
 ## What this project is
 
-An application that checks a new medicine against a user's allergy record and current medicines, using EU product documents as the cited source. Full design: `docs/DESIGN.md`. Failure modes and mitigations: `docs/FAILURE_MODES.md`. Read both before making structural changes.
+An application that checks a new medicine against a user's allergy record and current medicines, using EU product documents as the cited source. Full design: `docs/DESIGN.md`. Failure modes and mitigations: `docs/FAILURE_MODES.md`. Framework decisions, system architecture and evaluation design: `docs/ARCHITECTURE_AND_EVALUATION.md`. Read all three before making structural changes.
 
 This is safety-relevant software. A missed alert is the worst failure. When a rule below conflicts with convenience, the rule wins.
 

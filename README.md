@@ -61,6 +61,8 @@ Releases are gated on recall, not F1, because a missed alert is far worse than a
 
 A 100% gate is a regression gate on a known test set, not a claim about real-world performance. That is estimated separately with a held-out set and the share of products that end in "could not check".
 
+How the evaluation is built, and why LangGraph and LangSmith are not used, is in [`docs/ARCHITECTURE_AND_EVALUATION.md`](docs/ARCHITECTURE_AND_EVALUATION.md).
+
 Results will be published in `docs/benchmarks/` as they are produced.
 
 ## Tech stack
