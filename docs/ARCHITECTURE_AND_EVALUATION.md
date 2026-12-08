@@ -274,6 +274,18 @@ class CheckResult(BaseModel):
 
 ### 3.4 Resolution, and the silent failure it can cause
 
+The unit that is normalised is the medicine, not the brand. Each medicine is one product record, and brand name and market are only two of its fields:
+
+| Field of the medicine record | Used as |
+| --- | --- |
+| Brand name, market, form, strength, licence holder | Lookup keys that find the record |
+| Active substances | Input to the allergy and interaction checks |
+| Excipients | Input to the allergy check. They differ between products with the same substance |
+| Drug class | Input to the cross-reactivity check |
+| Source documents and their sections | Evidence shown with an alert. This includes the listed side effects, which are shown and not checked |
+
+Resolution means finding that record. The checks then read only the substance IDs on it. A recorded allergy is stored against a substance or class, so it matches every medicine containing it, whatever the brand.
+
 An unresolved product fails closed. A product resolved to the **wrong** substance does not: the check runs normally against the wrong ingredients and can return no match. Nothing in the three result states catches this, so it is controlled at the source.
 
 | Step | Method | Accepted automatically |
@@ -429,7 +441,7 @@ Placeholders are intentional. Quotes are copied from documents fetched during th
 | Category | Expected state | First 20 | Why it is there |
 | --- | --- | --- | --- |
 | Direct active-substance match | `MATCH_FOUND` | 3 | The basic case |
-| Same substance, different brand or market | `MATCH_FOUND` | 2 | Brand normalisation |
+| Same substance sold under another brand or in another market | `MATCH_FOUND` | 2 | Medicine resolution: two different product records lead to the same substance |
 | Same substance, different route | `MATCH_FOUND` | 1 | Matching is by substance, not route |
 | Salt or ester form of a recorded substance | `MATCH_FOUND` | 1 | Name variants |
 | Excipient match | `MATCH_FOUND` | 2 | The project's differentiator |
