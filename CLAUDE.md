@@ -37,16 +37,20 @@ All model access goes through `llm/gateway.py`. Do not call a provider SDK anywh
 
 ## Commands
 
-These are the intended targets. Some do not exist yet; create them as the skeleton is built, and update this section when you do.
-
 ```bash
 make setup      # uv sync, start Postgres with pgvector via Docker Compose
 make lint       # ruff check and ruff format --check
-make typecheck  # mypy
-make test       # pytest, unit tests only, no network
+make format     # apply ruff fixes and formatting
+make typecheck  # mypy, strict
+make test       # pytest, unit tests only, no network, no database
 make eval       # run the golden set, fail on any gate
-make run        # API and Streamlit UI locally
+make db-up      # start Postgres only
+make db-down    # stop Postgres
 ```
+
+`make run` does not exist yet. Create it with the API and UI, and update this section when you do.
+
+`make eval` exits with code 2 while `evals/cases/dev/` is empty. That is intended: an empty run is not a pass. Do not change the runner to make it pass.
 
 Run `make lint typecheck test` before saying a change is done.
 
@@ -69,9 +73,9 @@ Run `make lint typecheck test` before saying a change is done.
 
 ## Current stage
 
-Design is complete. Nothing is implemented. The first task is the **data spike**, not the application:
+Design is complete. The repo skeleton exists: package folders, tooling, CI, the import boundary test, the result states and the wording list. No check, ingestion, API or UI is implemented. The next task is the **data spike**, not the application:
 
-1. Pick 20 EU medicines.
+1. Pick 20 EU medicines. Done: see `docs/spike/CANDIDATES.md`.
 2. Fetch their product documents (SmPC and package leaflet).
 3. Test whether sections 4.3, 4.5 and 6.1 can be parsed reliably.
 4. Report how many products resolve to ingredients, and what failed.

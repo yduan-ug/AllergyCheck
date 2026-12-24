@@ -4,7 +4,7 @@ An LLM application that answers one question: **"Is this new medicine risky for 
 
 It checks a new medicine against your allergy record and current medicines, using EU regulatory product documents as the cited source, and produces a one-page allergy summary to show a doctor or pharmacist.
 
-> **Status: design complete, implementation starting (November 2026).**
+> **Status: design complete, repo skeleton in place, data spike next (December 2026).**
 > Nothing here is ready for real use. See [Roadmap](#roadmap) for what exists.
 
 > **Disclaimer.** This is a personal information tool, not a medical device. It does not replace advice from a doctor or pharmacist. The absence of an alert does not mean a medicine is safe for you. In an emergency, call your local emergency number.
@@ -83,13 +83,12 @@ tests/
 
 ## Getting started
 
-Not runnable yet. The intended workflow, once the skeleton lands:
+Needs [uv](https://docs.astral.sh/uv/) and Docker. There is no application to run yet; the commands below set up the project and run its checks.
 
 ```bash
-make setup      # install dependencies, start Postgres
-make test       # lint, type check, unit tests
-make eval       # run the golden set
-make run        # start the API and UI locally
+make setup                  # install dependencies, start Postgres with pgvector
+make lint typecheck test    # ruff, mypy, unit tests (no network, no database)
+make eval                   # run the golden set (fails until the first cases exist)
 ```
 
 ## Roadmap
@@ -97,7 +96,8 @@ make run        # start the API and UI locally
 - [x] Design and failure-mode review
 - [ ] Data spike: 20 medicines, source access, section parsing
 - [ ] First 20 golden cases
-- [ ] Repo skeleton, schema, CI
+- [x] Repo skeleton and CI
+- [ ] Database schema
 - [ ] Ingestion and deterministic allergy check
 - [ ] Interaction check
 - [ ] Extraction and allergy intake with user confirmation
