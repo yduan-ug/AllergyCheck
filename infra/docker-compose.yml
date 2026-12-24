@@ -1,0 +1,24 @@
+# Local development database. Real health data never leaves this machine.
+name: allergycheck
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: allergycheck
+      # Local development only. Override with POSTGRES_PASSWORD in a .env file.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-allergycheck-local}
+      POSTGRES_DB: allergycheck
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U allergycheck -d allergycheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
